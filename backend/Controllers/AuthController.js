@@ -2,7 +2,7 @@ const User = require("../model/UserModel");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
-//  Login Controller
+// ======================= LOGIN =======================
 module.exports.Login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -15,26 +15,28 @@ module.exports.Login = async (req, res) => {
       return res.status(401).json({ success: false, message: "Incorrect email or password" });
     }
 
-    //  Compare password (schema ने save के समय hash किया है)
+    // ✅ Compare hashed password
     const auth = await bcrypt.compare(password, user.password);
     if (!auth) {
       return res.status(401).json({ success: false, message: "Incorrect email or password" });
     }
 
+    // ✅ Generate JWT
     const token = jwt.sign(
       { id: user._id, username: user.username, email: user.email },
       process.env.SESSION_SECRET,
       { expiresIn: "1h" }
     );
 
+    // ✅ Secure cookie for cross-site (Render)
     res.cookie("token", token, {
       httpOnly: true,
-      sameSite: "lax",
-      secure: false,
+      sameSite: "none",
+      secure: true,
       maxAge: 3600000,
     });
 
-    //  Safe equity calculation
+    // ✅ Equity calculation
     const currentValue = (user.holdings || []).reduce((sum, h) => sum + h.price * h.qty, 0);
     const equity = currentValue + (user.cashBalance || 0) - (user.marginsUsed || 0);
 
@@ -52,7 +54,7 @@ module.exports.Login = async (req, res) => {
   }
 };
 
-//  Signup Controller (with signup bonus)
+// ======================= SIGNUP =======================
 module.exports.Signup = async (req, res) => {
   try {
     const { email, password, username } = req.body;
@@ -65,30 +67,35 @@ module.exports.Signup = async (req, res) => {
       return res.status(400).json({ success: false, message: "User already exists" });
     }
 
+    // ✅ Hash password before saving
+    const hashedPassword = await bcrypt.hash(password, 10);
+
     const user = new User({
       email,
-      password,        
+      password: hashedPassword,
+      username,                // ✅ save username properly
       createdAt: new Date(),
-      cashBalance: 10000,   //  Signup bonus
+      cashBalance: 10000,      // signup bonus
       marginsUsed: 0,
-      holdings: []          //  ensure holdings array exists
+      holdings: []
     });
     await user.save();
 
+    // ✅ Generate JWT
     const token = jwt.sign(
       { id: user._id, username: user.username, email: user.email },
       process.env.SESSION_SECRET,
       { expiresIn: "1h" }
     );
 
+    // ✅ Secure cookie
     res.cookie("token", token, {
       httpOnly: true,
-      sameSite: "lax",
-      secure: false,
+      sameSite: "none",
+      secure: true,
       maxAge: 3600000,
     });
 
-    //  Equity for new user
     const equity = (user.cashBalance || 0) - (user.marginsUsed || 0);
 
     res.status(201).json({
@@ -105,7 +112,7 @@ module.exports.Signup = async (req, res) => {
   }
 };
 
-//  Me Controller (return equity info too)
+// ======================= ME =======================
 module.exports.Me = async (req, res) => {
   const token = req.cookies?.token;
   if (!token) return res.status(401).json({ success: false, message: "No token" });
@@ -116,7 +123,6 @@ module.exports.Me = async (req, res) => {
     const user = await User.findById(decoded.id);
     if (!user) return res.status(404).json({ success: false, message: "User not found" });
 
-    //  Safe equity calculation
     const currentValue = (user.holdings || []).reduce((sum, h) => sum + h.price * h.qty, 0);
     const equity = currentValue + (user.cashBalance || 0) - (user.marginsUsed || 0);
 
@@ -130,7 +136,7 @@ module.exports.Me = async (req, res) => {
   });
 };
 
-// Logout Controller
+// ======================= LOGOUT =======================
 module.exports.Logout = (req, res) => {
   res.clearCookie("token");
   res.json({ success: true, message: "Logged out successfully" });

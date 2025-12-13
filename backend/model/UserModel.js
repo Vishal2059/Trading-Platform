@@ -6,7 +6,7 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: [true, "Your email address is required"],
     unique: true,
-    lowercase: true, // 🔹 consistency
+    lowercase: true,   // 🔹 consistency
     trim: true,
   },
   username: {
@@ -40,7 +40,7 @@ const userSchema = new mongoose.Schema({
     {
       name: { type: String }, // stock symbol
       qty: { type: Number, default: 0 },
-      avg: { type: Number, default: 0 }, // average cost
+      avg: { type: Number, default: 0 },   // average cost
       price: { type: Number, default: 0 }, // latest price
       prevClose: { type: Number, default: 0 }, // previous close (for day change)
     },
