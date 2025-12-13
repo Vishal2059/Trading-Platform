@@ -20,7 +20,6 @@ const app = express();
 app.use(
   cors({
     origin: [
-      
       "https://frontend-1-d8r4.onrender.com",
       "https://dashboard-3x6j.onrender.com",
     ],

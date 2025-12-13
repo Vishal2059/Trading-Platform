@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import axios from "axios";
+import { BACKEND_URL, DASHBOARD_URL } from "../../config";
 
 function Signup({ setShowLogin }) {
   const [inputValue, setInputValue] = useState({
@@ -26,7 +27,7 @@ function Signup({ setShowLogin }) {
     e.preventDefault();
     try {
       const { data } = await axios.post(
-        "https://backend-3-r19f.onrender.com/signup",
+        `${BACKEND_URL}/signup`,
         { ...inputValue },
         { withCredentials: true }
       );
@@ -39,7 +40,7 @@ function Signup({ setShowLogin }) {
 
         // ✅ Redirect to dashboard (3001)
         setTimeout(() => {
-          window.location.href = "https://dashboard-3x6j.onrender.com";
+          window.location.href = DASHBOARD_URL;
         }, 1000);
       } else {
         handleError(message);
