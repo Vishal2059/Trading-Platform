@@ -1,0 +1,39 @@
+#toggle1:checked ~ .target-box1 .cutom-drop {
+  display: block;
+  color: #252020;
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.4) !important;
+}
+
+#toggle2:checked ~ .target-box2 .cutom-drop {
+  display: block;
+  color: #252020;
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.4) !important;
+}
+
+#toggle3:checked ~ .target-box3 .cutom-drop {
+  display: block;
+  color: #252020;
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.4) !important;
+}
+#toggle4:checked ~ .target-box4 .cutom-drop {
+  display: block;
+  color: #252020;
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.4) !important;
+}
+#toggle5:checked ~ .target-box5 .cutom-drop {
+  display: block;
+  color: #252020;
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.4) !important;
+}
+#toggle6:checked ~ .target-box6 .cutom-drop {
+  display: block;
+  color: #252020;
+  background-color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.4) !important;
+  transition-delay: 1s !important;
+}

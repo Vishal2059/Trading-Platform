@@ -1,0 +1,10 @@
+.nav-text {
+  color: #ffffff !important;
+  font-weight: 500;
+  transition: 0.3s ease-in-out;
+}
+
+.nav-text:hover {
+  color: #d1faff !important; /* premium aqua hover */
+  text-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+}
