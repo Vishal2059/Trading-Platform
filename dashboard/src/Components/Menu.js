@@ -37,13 +37,13 @@ const Menu = () => {
       console.log("Logout button clicked");
 
       // Backend logout API call (cookie clear)
-      const res = await axios.get("http://localhost:3002/logout", {
+      const res = await axios.get("https://backend-3-r19f.onrender.com/logout", {
         withCredentials: true,
       });
       console.log("Backend response:", res.data);
 
       // Redirect to Home page
-      window.location.href = "http://localhost:3000/";
+      window.location.href = "https://trading-frontend.onrender.com/";
     } catch (err) {
       console.error("Logout failed", err);
     }

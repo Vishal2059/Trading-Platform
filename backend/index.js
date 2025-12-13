@@ -14,21 +14,27 @@ const ordersRoute = require("./Routes/OrdersRoute");
 const holdingsRoute = require("./Routes/holdingsRoute");
 const { Me } = require("./Controllers/AuthController");
 
-
 const app = express();
 
 // Middleware
-app.use(cors({
-  origin: ["http://localhost:3000", "http://localhost:3001"],
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: [
+      "http://localhost:3000",
+      "http://localhost:3001",
+      "https://frontend-1-d8r4.onrender.com",
+      "https://dashboard-3x6j.onrender.com",
+    ],
+    credentials: true,
+  })
+);
 
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // ✅ /me route
-app.get("/me", Me);    
+app.get("/me", Me);
 
 // ✅ /logout route
 app.get("/logout", (req, res) => {
@@ -41,8 +47,6 @@ app.use("/", authRoute);
 app.use("/", stockRoute);
 app.use("/holdings", holdingsRoute);
 app.use("/orders", ordersRoute);
-
-
 
 // Holdings
 app.get("/allHoldings", async (req, res) => {
@@ -60,14 +64,15 @@ app.get("/allPositions", async (req, res) => {
 const PORT = process.env.PORT || 3002;
 const url = process.env.MONGO_URL;
 
-mongoose.connect(url, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-.then(() => {
-  console.log("✅ MongoDB connected successfully");
-  app.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
-  });
-})
-.catch((err) => console.error("❌ MongoDB connection error:", err));
+mongoose
+  .connect(url, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+  })
+  .then(() => {
+    console.log("✅ MongoDB connected successfully");
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running on port ${PORT}`);
+    });
+  })
+  .catch((err) => console.error("❌ MongoDB connection error:", err));

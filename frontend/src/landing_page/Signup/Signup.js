@@ -26,7 +26,7 @@ function Signup({ setShowLogin }) {
     e.preventDefault();
     try {
       const { data } = await axios.post(
-        "http://localhost:3002/signup",
+        "https://backend-3-r19f.onrender.com/signup",
         { ...inputValue },
         { withCredentials: true }
       );

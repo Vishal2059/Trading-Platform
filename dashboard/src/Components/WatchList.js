@@ -18,14 +18,20 @@ const WatchList = () => {
   const [search, setSearch] = useState("");
   const [lastUpdated, setLastUpdated] = useState(null);
 
+  // ✅ Toggle between local and Render backend
+  const isLocal = false; // local testing ke liye true karo
+  const API_URL = isLocal
+    ? "http://localhost:3002"
+    : "https://backend-3-r19f.onrender.com";
+
   // Fetch stocks
   const fetchStocks = (query = "") => {
     const url = query
-      ? `http://localhost:3002/niftyStocks?symbols=${query}`
-      : `http://localhost:3002/niftyStocks`;
+      ? `${API_URL}/niftyStocks?symbols=${query}`
+      : `${API_URL}/niftyStocks`;
 
     axios
-      .get(url)
+      .get(url, { withCredentials: true }) // ✅ cookie/session support
       .then((res) => {
         setStocks(res.data);
         setLastUpdated(new Date().toLocaleTimeString("en-IN"));
