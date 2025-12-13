@@ -13,7 +13,7 @@ function OpenAccont() {
           <button
             className="p-2 btn btn-primary fs-5 fw-semibold mb-5"
             style={{ width: "20%", margin: "0 auto" }}
-            onClick={() => (window.location.href = "http://localhost:3000/account")}
+            onClick={() => (window.location.href = "https://frontend-1-d8r4.onrender.com/account")}
           >
             Sign up for free
           </button>
