@@ -1,6 +1,9 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
-function OpenAccont() {
+function OpenAccount() {
+  const navigate = useNavigate();
+
   return (
     <div>
       <div className="container p-5 mb-5">
@@ -13,7 +16,7 @@ function OpenAccont() {
           <button
             className="p-2 btn btn-primary fs-5 fw-semibold mb-5"
             style={{ width: "20%", margin: "0 auto" }}
-            onClick={() => (window.location.href = "https://frontend-1-d8r4.onrender.com/account")}
+            onClick={() => navigate("/account")}
           >
             Sign up for free
           </button>
@@ -23,4 +26,4 @@ function OpenAccont() {
   );
 }
 
-export default OpenAccont;
+export default OpenAccount;
