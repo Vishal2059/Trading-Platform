@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from "react";
 import axios from "axios";
 import { VerticalGraph } from "./VerticalGraph";
 import GeneralContext from "./GeneralContext";
+import { BACKEND_URL } from "../config";   // ✅ use config
 
 const Holdings = () => {
   const { refreshUser } = useContext(GeneralContext);
@@ -11,7 +12,7 @@ const Holdings = () => {
 
   const fetchHoldings = async () => {
     try {
-      const res = await axios.get("http://localhost:3002/holdings/myHoldings", {
+      const res = await axios.get(`${BACKEND_URL}/holdings/myHoldings`, {
         withCredentials: true,
       });
 
@@ -46,7 +47,7 @@ const Holdings = () => {
 
     try {
       const { data } = await axios.post(
-        "http://localhost:3002/orders/order",
+        `${BACKEND_URL}/orders/order`,   // ✅ Render backend
         { name: stock.name, qty, price, mode },
         { withCredentials: true }
       );

@@ -1,6 +1,7 @@
 import React, { useState, useContext } from "react";
 import axios from "axios";
 import GeneralContext from "./GeneralContext";
+import { BACKEND_URL } from "../config";   // ✅ use config
 
 const BuyActionWindow = ({ uid }) => {
   const [stockQuantity, setStockQuantity] = useState("");
@@ -24,7 +25,7 @@ const BuyActionWindow = ({ uid }) => {
       }
 
       const { data } = await axios.post(
-        "http://localhost:3002/orders/order",
+        `${BACKEND_URL}/orders/order`,   // ✅ Render backend
         {
           name: uid,
           qty: Number(stockQuantity),

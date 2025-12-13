@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import BuyActionWindow from "./BuyActionWindow";
 import SellActionWindow from "./SellActionWindow";
 import axios from "axios";
+import { BACKEND_URL } from "../config";   // ✅ use config
 
 const GeneralContext = React.createContext({});
 
@@ -20,7 +21,7 @@ export const GeneralContextProvider = (props) => {
 
   const refreshUser = async () => {
     try {
-      const { data } = await axios.get("http://localhost:3002/me", {
+      const { data } = await axios.get(`${BACKEND_URL}/me`, {
         withCredentials: true,
       });
       if (data.success) {
@@ -36,7 +37,7 @@ export const GeneralContextProvider = (props) => {
 
   const refreshHoldings = async () => {
     try {
-      const { data } = await axios.get("http://localhost:3002/holdings/myHoldings", {
+      const { data } = await axios.get(`${BACKEND_URL}/holdings/myHoldings`, {
         withCredentials: true,
       });
       if (data.success) setHoldings(data.holdings);
@@ -47,7 +48,7 @@ export const GeneralContextProvider = (props) => {
 
   const refreshOrders = async () => {
     try {
-      const { data } = await axios.get("http://localhost:3002/orders", {
+      const { data } = await axios.get(`${BACKEND_URL}/orders`, {
         withCredentials: true,
       });
       if (data.success) setOrders(data.orders);

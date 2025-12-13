@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { BACKEND_URL } from "../config";   // ✅ use config
 
 const Summary = () => {
   const [username, setUsername] = useState("Guest");
@@ -14,7 +15,7 @@ const Summary = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const { data } = await axios.get("http://localhost:3002/me", {
+        const { data } = await axios.get(`${BACKEND_URL}/me`, {
           withCredentials: true,
         });
 
@@ -22,7 +23,7 @@ const Summary = () => {
           setUsername(data.username);
           if (data.cashBalance !== undefined) setCashBalance(data.cashBalance);
           if (data.marginsUsed !== undefined) setMarginsUsed(data.marginsUsed);
-          if (data.equity !== undefined) setEquity(data.equity); // ✅ backend से equity set
+          if (data.equity !== undefined) setEquity(data.equity);
         } else {
           setUsername("Guest");
         }
@@ -37,10 +38,9 @@ const Summary = () => {
 
     const fetchHoldings = async () => {
       try {
-        const { data } = await axios.get(
-          "http://localhost:3002/holdings/myHoldings",
-          { withCredentials: true }
-        );
+        const { data } = await axios.get(`${BACKEND_URL}/holdings/myHoldings`, {
+          withCredentials: true,
+        });
 
         if (data.success) {
           const holdings = data.holdings;
@@ -57,8 +57,6 @@ const Summary = () => {
             pnl,
             pnlPercent,
           });
-
-          // ❌ Equity को यहाँ override नहीं करेंगे
         }
       } catch (err) {
         console.error("Holdings fetch failed:", err);

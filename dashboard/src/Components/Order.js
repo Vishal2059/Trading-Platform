@@ -1,16 +1,25 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { BACKEND_URL } from "../config";   // ✅ use config
 
 const Orders = () => {
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
-    axios.get("http://localhost:3002/orders/orders", { withCredentials: true })
-      .then(res => {
+    const fetchOrders = async () => {
+      try {
+        const res = await axios.get(`${BACKEND_URL}/orders/orders`, {
+          withCredentials: true,
+        });
         if (res.data.success) {
           setOrders(res.data.orders);
         }
-      });
+      } catch (err) {
+        console.error("Orders fetch failed:", err);
+      }
+    };
+
+    fetchOrders();
   }, []);
 
   const containerStyle = {
@@ -20,13 +29,13 @@ const Orders = () => {
     borderRadius: "10px",
     boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
     maxWidth: "600px",
-    margin: "20px auto"
+    margin: "20px auto",
   };
 
   const headingStyle = {
     textAlign: "center",
     color: "#2c3e50",
-    marginBottom: "20px"
+    marginBottom: "20px",
   };
 
   const orderCardStyle = {
@@ -37,12 +46,12 @@ const Orders = () => {
     boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
     display: "flex",
     justifyContent: "space-between",
-    alignItems: "center"
+    alignItems: "center",
   };
 
   const modeStyle = (mode) => ({
     fontWeight: "bold",
-    color: mode === "BUY" ? "#27ae60" : "#e74c3c"
+    color: mode === "BUY" ? "#27ae60" : "#e74c3c",
   });
 
   return (
@@ -53,7 +62,7 @@ const Orders = () => {
           You haven't placed any orders yet.
         </p>
       ) : (
-        orders.map(order => (
+        orders.map((order) => (
           <div key={order._id} style={orderCardStyle}>
             <div>
               <strong>{order.name}</strong> <br />
