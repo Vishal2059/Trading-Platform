@@ -21,8 +21,8 @@ const WatchList = () => {
   // ✅ Toggle between local and Render backend
   const isLocal = false; // local testing ke liye true karo
   const API_URL = isLocal
-    ? "http://localhost:3002"
-    : "https://backend-3-r19f.onrender.com";
+    ?  "https://backend-3-r19f.onrender.com"
+    : "http://localhost:3002" ;
 
   // Fetch stocks
   const fetchStocks = (query = "") => {

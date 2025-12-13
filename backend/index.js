@@ -20,8 +20,7 @@ const app = express();
 app.use(
   cors({
     origin: [
-      "http://localhost:3000",
-      "http://localhost:3001",
+      
       "https://frontend-1-d8r4.onrender.com",
       "https://dashboard-3x6j.onrender.com",
     ],
