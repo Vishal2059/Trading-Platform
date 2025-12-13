@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import "../Navbar.css";
-
+import { BACKEND_URL, FRONTEND_URL } from "../config";  // ✅ import config
 
 const Menu = () => {
   const [selectedMenu, setSelectMenu] = useState(0);
@@ -13,7 +13,7 @@ const Menu = () => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await axios.get("http://localhost:3002/me", {
+        const res = await axios.get(`${BACKEND_URL}/me`, {
           withCredentials: true, // cookie send hogi
         });
         setUsername(res.data.username);
@@ -37,13 +37,13 @@ const Menu = () => {
       console.log("Logout button clicked");
 
       // Backend logout API call (cookie clear)
-      const res = await axios.get("https://backend-3-r19f.onrender.com/logout", {
+      const res = await axios.get(`${BACKEND_URL}/logout`, {
         withCredentials: true,
       });
       console.log("Backend response:", res.data);
 
       // Redirect to Home page
-      window.location.href = "https://trading-frontend.onrender.com/";
+      window.location.href = FRONTEND_URL;
     } catch (err) {
       console.error("Logout failed", err);
     }
@@ -135,7 +135,7 @@ const Menu = () => {
 
           {/* 🔹 Profile Dropdown with Logout */}
           {isProfileDropDown && (
-            <div className="profile-dropdown  p-3">
+            <div className="profile-dropdown p-3">
               <button
                 onClick={handleLogout}
                 className="btn btn-outline-light w-100 logout-btn d-flex align-items-center justify-content-center"
