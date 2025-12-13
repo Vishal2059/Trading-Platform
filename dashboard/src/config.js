@@ -5,4 +5,4 @@ export const BACKEND_URL = "https://backend-3-r19f.onrender.com";
 export const DASHBOARD_URL = "https://dashboard-3x6j.onrender.com";
 
 //  Frontend URL (Render)
-export const FRONTEND_URL = "https://trading-frontend.onrender.com";
+export const FRONTEND_URL = "https://frontend-1-d8r4.onrender.com";
