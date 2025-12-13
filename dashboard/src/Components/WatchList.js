@@ -1,153 +1,181 @@
-import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useEffect, useContext } from "react";
 import axios from "axios";
-import "../Navbar.css";
-import { BACKEND_URL, FRONTEND_URL } from "../config";  // ✅ import config
+import { BACKEND_URL } from "../config";   // ✅ only Render backend
 
-const Menu = () => {
-  const [selectedMenu, setSelectMenu] = useState(0);
-  const [isProfileDropDown, setIsProfileDropDown] = useState(false);
-  const [username, setUsername] = useState("");
+import { Tooltip, Grow } from "@mui/material";
+import {
+  BarChartOutlined,
+  KeyboardArrowDown,
+  KeyboardArrowUp,
+  MoreHoriz,
+} from "@mui/icons-material";
 
-  // ✅ Username fetch from backend using cookies
+import GeneralContext from "./GeneralContext";
+import { DoughnutChart } from "./Doughnut";
+import "./WatchList.css";
+
+const WatchList = () => {
+  const [stocks, setStocks] = useState([]);
+  const [search, setSearch] = useState("");
+  const [lastUpdated, setLastUpdated] = useState(null);
+
+  // ✅ Always use Render backend
+  const API_URL = BACKEND_URL;
+
+  // Fetch stocks
+  const fetchStocks = (query = "") => {
+    const url = query
+      ? `${API_URL}/niftyStocks?symbols=${query}`
+      : `${API_URL}/niftyStocks`;
+
+    axios
+      .get(url, { withCredentials: true }) // ✅ cookie/session support
+      .then((res) => {
+        setStocks(res.data);
+        setLastUpdated(new Date().toLocaleTimeString("en-IN"));
+      })
+      .catch((err) => console.error("API Error:", err));
+  };
+
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await axios.get(`${BACKEND_URL}/me`, {
-          withCredentials: true,
-        });
-        setUsername(res.data.username);
-      } catch (err) {
-        console.error("User fetch failed", err);
-      }
-    };
-    fetchUser();
-  }, []);
+    fetchStocks();
 
-  const handSelectClick = (index) => {
-    setSelectMenu(index);
+    const interval = setInterval(() => {
+      fetchStocks(search);
+    }, 120000);
+
+    return () => clearInterval(interval);
+  }, [search]);
+
+  const labels = stocks.map((s) => s.name);
+  const data = {
+    labels,
+    datasets: [
+      {
+        label: "Price",
+        data: stocks.map((s) => (s.price ? parseFloat(s.price) : 0)),
+        backgroundColor: [
+          "rgba(255, 99, 132, 0.5)",
+          "rgba(54, 162, 235, 0.5)",
+          "rgba(255, 206, 86, 0.5)",
+          "rgba(75, 192, 192, 0.5)",
+          "rgba(153, 102, 255, 0.5)",
+          "rgba(255, 159, 64, 0.5)",
+        ],
+      },
+    ],
   };
-
-  const handProfileClick = () => {
-    setIsProfileDropDown(!isProfileDropDown);
-  };
-
-  const handleLogout = async () => {
-    try {
-      console.log("Logout button clicked");
-
-      // Backend logout API call (cookie clear)
-      const res = await axios.get(`${BACKEND_URL}/logout`, {
-        withCredentials: true,
-      });
-      console.log("Backend response:", res.data);
-
-      // Redirect to Home page
-      window.location.href = FRONTEND_URL;
-    } catch (err) {
-      console.error("Logout failed", err);
-    }
-  };
-
-  let menuClass = "menu";
-  let activeMenuClass = "menu selected";
 
   return (
-    <div className="menu-container">
-      <img src="logo.png" style={{ width: "50px" }} alt="logo" />
-      <div className="menus">
-        <ul>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to={"/"}
-              onClick={() => handSelectClick(0)}
-            >
-              <p className={selectedMenu === 0 ? activeMenuClass : menuClass}>
-                Dashboard
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to={"/orders"}
-              onClick={() => handSelectClick(1)}
-            >
-              <p className={selectedMenu === 1 ? activeMenuClass : menuClass}>
-                Order
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to={"/holdings"}
-              onClick={() => handSelectClick(2)}
-            >
-              <p className={selectedMenu === 2 ? activeMenuClass : menuClass}>
-                Holdings
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to={"/positions"}
-              onClick={() => handSelectClick(3)}
-            >
-              <p className={selectedMenu === 3 ? activeMenuClass : menuClass}>
-                Positions
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to={"/funds"}
-              onClick={() => handSelectClick(4)}
-            >
-              <p className={selectedMenu === 4 ? activeMenuClass : menuClass}>
-                Funds
-              </p>
-            </Link>
-          </li>
-          <li>
-            <Link
-              style={{ textDecoration: "none" }}
-              to={"/apps"}
-              onClick={() => handSelectClick(5)}
-            >
-              <p className={selectedMenu === 5 ? activeMenuClass : menuClass}>
-                App
-              </p>
-            </Link>
-          </li>
-        </ul>
-        <hr />
-
-        {/* Profile Section */}
-        <div className="profile" onClick={handProfileClick}>
-          <div className="avatar">ZU</div>
-          <p className="username">
-            {username ? `Hi, ${username}` : "Guest"}
-          </p>
-
-          {/* 🔹 Profile Dropdown with Logout */}
-          {isProfileDropDown && (
-            <div className="profile-dropdown p-3">
-              <button
-                onClick={handleLogout}
-                className="btn btn-outline-light w-100 logout-btn d-flex align-items-center justify-content-center"
-              >
-                🚪 Logout
-              </button>
-            </div>
-          )}
-        </div>
+    <div className="watchlist-container">
+      <div className="search-container">
+        <input
+          type="text"
+          placeholder="Search eg: RELIANCE.NS, INFY.NS"
+          className="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") fetchStocks(search);
+          }}
+        />
+        {lastUpdated && (
+          <span className="last-updated">Last updated: {lastUpdated}</span>
+        )}
       </div>
+
+      <ul className="list">
+        {stocks.map((stock, index) => (
+          <WatchListItem stock={stock} key={index} />
+        ))}
+      </ul>
+
+      <DoughnutChart data={data} />
     </div>
   );
 };
 
-export default Menu;
+export default WatchList;
+
+/* -------------------- WatchListItem -------------------- */
+const WatchListItem = ({ stock }) => {
+  const [showActions, setShowActions] = useState(false);
+
+  const changePercent = stock.changePercent || "N/A";
+  const price = stock.price ? parseFloat(stock.price).toFixed(2) : "N/A";
+  const isDown = changePercent.startsWith("-");
+
+  return (
+    <li
+      onMouseEnter={() => setShowActions(true)}
+      onMouseLeave={() => setShowActions(false)}
+    >
+      <div className="item">
+        <p className={isDown ? "down" : "up"}>
+          {stock.name}
+          {stock.demo ? (
+            <span className="badge demo">Demo</span>
+          ) : (
+            <span className="badge live">Live</span>
+          )}
+        </p>
+
+        <div className="itemInfo">
+          <span className="percent">{changePercent}</span>
+
+          {changePercent !== "N/A" &&
+            (isDown ? (
+              <KeyboardArrowDown className="down" />
+            ) : (
+              <KeyboardArrowUp className="up" />
+            ))}
+
+          <span className="price">{price}</span>
+        </div>
+      </div>
+
+      {showActions && <WatchListActions uid={stock.name} />}
+    </li>
+  );
+};
+
+/* -------------------- WatchListActions -------------------- */
+const WatchListActions = ({ uid }) => {
+  const generalContext = useContext(GeneralContext);
+
+  return (
+    <span className="actions">
+      <span>
+        <Tooltip title="Buy (B)" arrow TransitionComponent={Grow}>
+          <button
+            className="buy"
+            onClick={() => generalContext.openBuyWindow(uid)}
+          >
+            Buy
+          </button>
+        </Tooltip>
+
+        <Tooltip title="Sell (S)" arrow TransitionComponent={Grow}>
+          <button
+            className="sell"
+            onClick={() => generalContext.openSellWindow(uid)}
+          >
+            Sell
+          </button>
+        </Tooltip>
+
+        <Tooltip title="Analytics (A)" arrow TransitionComponent={Grow}>
+          <button className="action">
+            <BarChartOutlined className="icon" />
+          </button>
+        </Tooltip>
+
+        <Tooltip title="More" arrow TransitionComponent={Grow}>
+          <button className="action">
+            <MoreHoriz className="icon" />
+          </button>
+        </Tooltip>
+      </span>
+    </span>
+  );
+};
