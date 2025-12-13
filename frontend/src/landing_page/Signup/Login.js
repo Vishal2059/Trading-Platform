@@ -39,7 +39,7 @@ function Login({ setShowLogin }) {
 
         // ✅ Redirect to dashboard (3001)
         setTimeout(() => {
-          window.location.href = "http://localhost:3001";
+          window.location.href = "https://dashboard-3x6j.onrender.com";
         }, 1000);
       } else {
         handleError(message);
